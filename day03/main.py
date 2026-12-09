@@ -1,31 +1,74 @@
+import math
+
+
 def part1(input_data):
-    def get(x, y):
-        if 0 <= y < len(matrix) and 0 <= x < len(matrix[0]):
-            return matrix[y][x]
-        return False
+    trees = set()
+    n = 0
+    m = 0
+    i = 0
 
-    def is_square(x, y, size):
-        return (
-            get(x, y) == "#"
-            and get(x + size, y) == "#"
-            and get(x, y + size) == "#"
-            and get(x + size, y + size) == "#"
-        )
+    for line in input_data.splitlines():
+        i += 1
+        j = 0
+        n = max(n, i)
 
-    matrix = [[c for c in line] for line in input_data.splitlines()]
+        for c in line:
+            j += 1
+            m = max(m, j)
+
+            if c == "#":
+                trees.add((i, j))
+
     count = 0
 
-    for i in range(len(matrix)):
-        for j in range(len(matrix[0])):
-            for size in range(1, min(len(matrix) - i, len(matrix[0]) - j) + 1):
-                if is_square(i, j, size):
-                    count += 1
+    for tree in trees:
+        x, y = tree
+
+        for size in range(1, min(n, m)):
+            if (
+                (x + size, y) in trees
+                and (x, y + size) in trees
+                and (x + size, y + size) in trees
+            ):
+                count += 1
 
     return count
 
 
 def part2(input_data):
-    pass
+    trees = set()
+    n = 0
+    m = 0
+    i = 0
+
+    for line in input_data.splitlines():
+        i += 1
+        j = 0
+        n = max(n, i)
+
+        for c in line:
+            j += 1
+            m = max(m, j)
+
+            if c == "#":
+                trees.add((i, j))
+
+    count = 0
+
+    for tree in trees:
+        x1, y1 = tree
+
+        for other in trees:
+            if tree == other:
+                continue
+
+            x2, y2 = other
+            dx, dy = x2 - x1, y2 - y1
+
+            if (x1 + dy, y1 - dx) in trees and (x2 + dy, y2 - dx) in trees:
+                count += 1
+
+    return count // 4
 
 
 if __name__ == "__main__":
